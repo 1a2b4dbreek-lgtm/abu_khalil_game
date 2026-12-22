@@ -18,6 +18,8 @@ jobs:
         run: |
           unzip -o abu_khalil_godot4_project.zip -d project_src
           ls -la project_src/abu_khalil_game
+                    sed -i 's/com.abukhalil.rollingball/com.abukhalil.adventure3d/g' project_src/abu_khalil_game/export_presets.cfg
+          
 
       - name: Create debug keystore
         run: |
