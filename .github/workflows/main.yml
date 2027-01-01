@@ -16,7 +16,16 @@ jobs:
 
       - name: Unzip Godot project
         run: |
-          unzip -o abu_khalil_godot4_project.zip -d project_src
+          ls -la
+          ZIP=$(find . -name '*.zip' | while read -r z; do
+            if unzip -p "$z" abu_khalil_game/project.godot 2>/dev/null | grep -q gl_compatibility; then echo "$z"; break; fi
+          done)
+          if [ -z "$ZIP" ]; then
+            echo "ERROR: upload the NEW abu_khalil zip to this repository"
+            exit 1
+          fi
+          echo "Using $ZIP"
+          unzip -o "$ZIP" -d project_src
           ls -la project_src/abu_khalil_game
           sed -i 's/com.abukhalil.rollingball/com.abukhalil.adventure3d/g' project_src/abu_khalil_game/export_presets.cfg
           sed -i 's/emulate_mouse_from_touch=false/emulate_mouse_from_touch=true/g' project_src/abu_khalil_game/project.godot
@@ -43,7 +52,16 @@ jobs:
           SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
 
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF [gd_resource type="EditorSettings" format=3] [resource] export/android/java_sdk_path = "$JAVA_PATH" export/android/android_sdk_path = "$SDK_PATH" export/android/debug_keystore = "$HOME/.android/debug.keystore" export/android/debug_keystore_user = "androiddebugkey" export/android/debug_keystore_pass = "android" EOF
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_PATH"
+          export/android/android_sdk_path = "$SDK_PATH"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
 
       - name: Export Android APK
         run: |
